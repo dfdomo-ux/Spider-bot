@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-title" content="Spider stocks"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://data.alpaca.markets; form-action 'none'; base-uri 'none'"><title>Spider stock bot</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-title" content="Spider stocks"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://api.twelvedata.com; form-action 'none'; base-uri 'none'"><title>Spider stock bot</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -56,8 +56,8 @@ button:disabled{opacity:.5;cursor:default}#lg:empty::before,#tb:empty::before{co
 </style></head><body>
 <header><div><h1>Spider stock bot</h1><p class="gold">Real US stock and ETF prices, fake money</p><p><a href="./">Go to the crypto bot</a></p></div>
 <div><div id="eq">$10,000.00</div><div id="net" class="dim">Not started</div></div></header>
-<div id="key"><form id="kf"><b>Connect free stock prices</b><ol><li>Make a free Alpaca paper account at <a href="https://app.alpaca.markets/signup" rel="noreferrer">app.alpaca.markets</a>. Skip anything about funding or a live account.</li><li>In the Paper view, generate API keys.</li><li>Paste both here. They stay in this browser and are only sent to Alpaca's price service.</li></ol>
-<label for="kid">Paper key ID</label><input id="kid" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="ksec">Paper secret key</label><input id="ksec" type="password" autocomplete="off"><button>Connect</button><p id="kmsg" role="alert" style="margin:0"></p></form></div>
+<div id="key"><form id="kf"><b>Connect free stock prices</b><ol><li>Sign up for the free Basic plan at <a href="https://twelvedata.com/pricing" rel="noreferrer">twelvedata.com</a>. You should not need a card for it.</li><li>Copy your API key from your Twelve Data dashboard.</li><li>Paste it here. It stays in this browser and is only sent to Twelve Data.</li></ol>
+<label for="kid">API key</label><input id="kid" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Connect</button><p id="kmsg" role="alert" style="margin:0"></p></form></div>
 <div id="go"><button id="start" aria-pressed="true">Start paper trading</button><p id="st" class="dim" role="status"></p></div>
 <main id="board">
 <section id="chart"><h2><span id="ctitle"></span></h2><canvas id="cv" role="img" aria-label="Daily candle chart of the symbol being watched"></canvas></section>
@@ -73,11 +73,11 @@ button:disabled{opacity:.5;cursor:default}#lg:empty::before,#tb:empty::before{co
 <section id="ctl"><h2>Settings</h2><div class="b">
 Trade from<div class="bs" id="uni"></div>Hold at most<div class="bs" id="top"></div>
 <p class="dim" style="margin:0 0 8px">Used by the next backtest and by Start over. A running account keeps the settings it began with.</p>
-<div class="row two"><button id="reset">Start over</button><button id="off">Forget keys</button></div></div></section>
+<div class="row two"><button id="reset">Start over</button><button id="off">Forget key</button></div></div></section>
 <section id="bt"><h2>Backtest <span>same rules on past prices</span></h2><div class="b"><div id="bres"><div class="bs" id="days"></div><button id="btgo">Run backtest</button><div id="bout" role="status"></div></div><canvas id="bc" role="img" aria-label="Backtest: bot compared with SPY"></canvas></div></section>
 <svg id="web" aria-hidden="true"><g id="legs"></g><g id="bod"><ellipse cx="0" cy="-23" rx="17" ry="20" fill="#7a1022" stroke="#ffb547" stroke-width="2.2"/><circle cx="0" cy="-28" r="4" fill="#ffb547"/><circle cx="-6" cy="-19" r="2.4" fill="#ffb547"/><circle cx="6" cy="-19" r="2.4" fill="#ffb547"/><circle r="14" fill="#ffb547"/><g id="eyes"><circle cx="-5" cy="2" r="4.4" fill="#fff"/><circle cx="5" cy="2" r="4.4" fill="#fff"/><circle cx="-5" cy="3" r="2" fill="#1c0406"/><circle cx="5" cy="3" r="2" fill="#1c0406"/><circle cx="-9" cy="-5" r="1.6" fill="#1c0406"/><circle cx="9" cy="-5" r="1.6" fill="#1c0406"/></g></g></svg>
 </main>
-<footer><p>Once a month the bot ranks its list by 6-month gain. It holds the strongest few that are also above their 200-day average, in equal amounts, and keeps the rest in cash. It buys and sells at the next market open.</p><p>The company list is the 50 largest in the S&amp;P 500 on December 18, 2026. It does not update itself. Prices run about 15 minutes behind. This page has no code that can place an order. It is a teaching example, not financial advice.</p></footer>
+<footer><p>Once a month the bot ranks its list by 6-month gain. It holds the strongest few that are also above their 200-day average, in equal amounts, and keeps the rest in cash. It buys and sells at the next market open.</p><p>The company list is the 50 largest in the S&amp;P 500 on December 18, 2026. It does not update itself. While the page is open, holdings refresh about every 15 minutes during market hours. This page has no code that can place an order. It is a teaching example, not financial advice.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -89,31 +89,35 @@ const TOP50='AAPL NVDA MSFT GOOGL AMZN AVGO META TSLA BRK.B LLY WMT MU AMD JPM V
 const ALL=[...ETFS,...TOP50],listOf=u=>u==='etf'?ETFS:u==='top'?TOP50:ALL;
 /* storage */
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let keys=load('spider-stock-keys'),saved=load('spider-stock-v1');if(!(saved?.begin&&saved.set?.n>0))saved=null;if(!keys?.id||!keys?.sec)keys=null;
-let set={uni:'all',n:5,...saved?.set},years=5,feed='sip';
+let keys=load('spider-td-key'),saved=load('spider-stock-v1');if(!(saved?.begin&&saved.set?.n>0))saved=null;if(typeof keys!=='string')keys=null;
+let set={uni:'all',n:5,...saved?.set},years=5;
 /* New York clock */
 const ny=(d=new Date())=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
 const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10),wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function call(q){
- for(let i=0;;i++){
-  let r;try{r=await fetch('https://data.alpaca.markets/v2/stocks/bars?'+new URLSearchParams({...q,feed}),{headers:{'APCA-API-KEY-ID':keys.id,'APCA-API-SECRET-KEY':keys.sec},cache:'no-store'})}catch{if(i>1)throw Error('Could not reach Alpaca')}
-  if(r?.ok)return r.json();
-  if(r?.status===401)throw Object.assign(Error('Alpaca did not accept those keys'),{auth:1});
-  if(r?.status===403){const m=(await r.json().catch(()=>({}))).message||'';if(feed==='sip'&&/subscription|sip/i.test(m)){feed='iex';throw Object.assign(Error('switching feed'),{retry:1})}throw Object.assign(Error('Alpaca did not accept those keys'),{auth:1})}
-  if(r&&r.status!==429&&r.status<500)throw Error('Alpaca answered '+r.status);
-  if(i>3)throw Error('Alpaca is busy');await wait(1500*2**i);
- }
+/* saved prices: one record per symbol, {s, at: New York time fetched, ms, b: bars} */
+const dbp=new Promise(ok=>{try{const q=indexedDB.open('spider-stocks',1);q.onupgradeneeded=()=>q.result.createObjectStore('bars',{keyPath:'s'});q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch{ok(null)}});
+const dbPut=async x=>{const d=await dbp;if(d)try{d.transaction('bars','readwrite').objectStore('bars').put(x)}catch{}};
+const dbAll=async()=>{const d=await dbp;if(!d)return[];return new Promise(ok=>{try{const q=d.transaction('bars').objectStore('bars').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])}catch{ok([])}})};
+/* the free plan allows 8 requests a minute */
+let sent=load('spider-td-sent')||[],hold8=0;
+async function slot(){
+ for(;;){const n=Date.now();sent=sent.filter(t=>t<=n&&n-t<64e3);if(sent.length<8&&n>=hold8){sent.push(n);keep('spider-td-sent',sent);return}await wait(1000)}
 }
-/* daily bars adjusted for splits and dividends, oldest first */
-async function bars(syms,start,prog){
- for(;;)try{
-  const out=Object.fromEntries(syms.map(s=>[s,[]]));let tok='',n=0;const end=new Date(Date.now()-16*6e4).toISOString();
-  do{const j=await call({symbols:syms.join(','),timeframe:'1Day',start,end,limit:10000,adjustment:'all',sort:'asc',...(tok&&{page_token:tok})});
-   for(const[s,a]of Object.entries(j.bars||{}))if(out[s])for(const b of a)if([b.o,b.h,b.l,b.c].every(x=>x>0))out[s].push({d:b.t.slice(0,10),o:b.o,h:b.h,l:b.l,c:b.c,v:b.v||0});
-   n+=1;prog?.(n);tok=j.next_page_token||''}while(tok);
-  for(const s in out)if(!out[s].length)delete out[s];
-  return out;
- }catch(e){if(!e.retry)throw e}
+/* daily prices adjusted for splits and dividends, oldest first */
+async function fetchOne(sym){
+ for(let i=0;;i++){
+  await slot();let r,j;
+  try{r=await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:sym,interval:'1day',start_date:'2015-12-01',outputsize:5000,order:'ASC',adjust:'all',country:'United States'}),{headers:{Authorization:'apikey '+keys},cache:'no-store'});j=await r.json()}catch{if(i<2)continue;throw Error('Could not reach Twelve Data')}
+  if(j.status!=='error'&&Array.isArray(j.values)){
+   const b=j.values.map(v=>({d:String(v.datetime).slice(0,10),o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume||0})).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.d)&&[x.o,x.h,x.l,x.c].every(z=>z>0));
+   return b.sort((x,y)=>x.d<y.d?-1:1);
+  }
+  const c=+j.code||r.status;
+  if(c===401)throw Object.assign(Error('Twelve Data did not accept that key'),{auth:1});
+  if(c===429){if(/for the day|daily/i.test(j.message||''))throw Object.assign(Error('Twelve Data\'s free limit for today is used up'),{day:1});hold8=Date.now()+61e3;if(i<4)continue;throw Error('Twelve Data is busy')}
+  if(c>=500){if(i<2)continue;throw Error('Twelve Data is having trouble')}
+  return null;
+ }
 }
 /* i = index of the last bar the rule may see */
 const score=(b,i)=>{if(i<SMA-1||i<LOOK)return null;let s=0;for(let k=i-SMA+1;k<=i;k++)s+=b[k].c;const g=b[i].c/b[i-LOOK].c-1;return{g,ok:g>0&&b[i].c>s/SMA}};
@@ -123,21 +127,21 @@ function rank(data,list,idx,date){
 }
 const index=data=>Object.fromEntries(Object.entries(data).map(([s,b])=>[s,new Map(b.map((x,i)=>[x.d,i]))]));
 /* On the first day and the first trading day of each month: rank on the PREVIOUS close, trade at today's open. */
-function simulate(data,set,begin,idx=index(data)){
+function simulate(data,set,begin,idx=index(data),until='9999'){
  const list=listOf(set.uni),days=data.SPY.map(b=>b.d),A={cash:START,pos:{},trades:[],log:[],orders:0,cost:0,curve:[],dates:[]},last={};
  const val=()=>Object.entries(A.pos).reduce((s,[k,p])=>s+p.q*(last[k]??p.e),A.cash);
  const sell=(s,q,px,d)=>{const p=A.pos[s],x=px*(1-SLIP),net=q*(x-p.e);A.cash+=q*x;A.cost+=q*px*SLIP;A.orders++;A.trades.push({s,d:p.d,end:d,e:p.e,x,n:q*p.e,net});A.log.push({d,k:'sell',s,net});p.q-=q;if(p.q<1e-9)delete A.pos[s]};
  for(let t=1;t<days.length;t++){
-  const d=days[t],prev=days[t-1];if(d<begin)continue;
+  const d=days[t],prev=days[t-1];if(d<begin)continue;if(d>until)break;
   const bar=s=>{const i=idx[s]?.get(d);return i==null?null:data[s][i]};
   for(const s in A.pos){const b=bar(s);if(b)last[s]=b.o}
   if(!A.dates.length||d.slice(0,7)!==prev.slice(0,7)){
    const good=rank(data,list,idx,prev).filter(x=>x.ok),stay=new Set(good.slice(0,set.n+3).map(x=>x.s)),want=Object.keys(A.pos).filter(s=>stay.has(s));
    for(const x of good){if(want.length>=set.n)break;if(!want.includes(x.s)&&bar(x.s))want.push(x.s)}
-   const target=val()/set.n;
+   const target=val()/set.n,was=A.orders;
    for(const s of Object.keys(A.pos)){const b=bar(s);if(!b)continue;const p=A.pos[s];if(!want.includes(s))sell(s,p.q,b.o,d);else if(p.q*b.o>target*1.5)sell(s,p.q-target/b.o,b.o,d)}
    for(const s of want)if(!A.pos[s]){const b=bar(s),n=Math.min(target,A.cash);if(n<10)continue;const e=b.o*(1+SLIP);A.pos[s]={q:n/e,e,d};A.cash-=n;A.cost+=n*SLIP;A.orders++;last[s]=b.o;A.log.push({d,k:'buy',s,e,n})}
-   if(!want.length)A.log.push({d,k:'cash'});
+   if(!want.length)A.log.push({d,k:'cash'});else if(A.orders===was)A.log.push({d,k:'keep'});
   }
   for(const s in A.pos){const b=bar(s);if(b)last[s]=b.c}
   A.curve.push(val());A.dates.push(d);
@@ -177,26 +181,55 @@ function curve(){
 
 
 function look(s){const k=data[s]||[];watch={s,k,p:k.at(-1)?.c||0,d:2}}
+let meta={},stop=null;
+const key=(d,m)=>d+' '+String(m).padStart(4,'0'),nowKey=()=>{const n=ny();return key(n.d,n.m)},wkday=d=>{const w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6};
+const need=()=>{const l=new Set(['SPY',...listOf(set.uni),...(saved?listOf(saved.set.uni):[])]);return ALL.filter(s=>l.has(s))};
+const ready=l=>['SPY',...l].every(s=>meta[s])&&data.SPY;
+/* the last day that every symbol on the list has a price for, so a half-finished refresh never causes a trade */
+function asOf(list){const e=data.SPY.at(-1).d,old=plus(e,-7);return['SPY',...list].filter(s=>data[s]?.length).map(s=>data[s].at(-1).d).filter(d=>d>=old).sort()[0]||e}
+function due(){if(!saved||!ready(listOf(saved.set.uni)))return false;const t=ny().d,a=asOf(listOf(saved.set.uni));return saved.begin<=t&&(a<saved.begin||a.slice(0,7)<t.slice(0,7))}
+/* full refresh after each close, and after the open on a day when trades are due */
+function mark(){const n=ny();if(wkday(n.d)){if(n.m>=980)return key(n.d,980);if(n.m>=585&&due())return key(n.d,585)}let d=n.d;do d=plus(d,-1);while(!wkday(d));return key(d,980)}
+function todo(){
+ const m=mark(),n=ny(),open=wkday(n.d)&&n.m>=575&&n.m<980,h=new Set(['SPY',...(A?Object.keys(A.pos):[])]);
+ return need().filter(s=>!meta[s]||meta[s].at<m||(open&&h.has(s)&&Date.now()-meta[s].ms>9e5)).sort((a,b)=>(h.has(b)-h.has(a))||(!meta[b]-!meta[a]));
+}
+function status(extra){
+ const all=need(),got=all.filter(s=>meta[s]).length,left=todo().length;let t;
+ if(extra)t=extra;
+ else if(got<all.length)t=`Loading prices, ${got} of ${all.length}. About ${Math.max(1,Math.ceil((all.length-got)/8))} min left. Keep this page open. This is only slow the first time.`;
+ else{t=saved?A?.dates.length?`Running since ${day(A.dates[0])}. `:'Started. First buys come at the next market open. ':'Ready. ';t+=left>2?`Updating prices, ${left} to go.`:`Latest prices are from ${day(data.SPY.at(-1).d)}.`}
+ const miss=all.filter(s=>meta[s]?.bad);if(miss.length)t+=` No prices for ${miss.join(', ')}.`;$('st').textContent=t;
+}
 async function refresh(){
- if(!keys||busy)return;busy=true;
+ if(!keys||busy||stop===ny().d)return;busy=true;const mine=keys;
  try{
-  const first=plus(saved&&saved.begin<ny().d?saved.begin:ny().d,-320),have=data.SPY&&data.SPY[0].d<=plus(first,6);
-  if(!have){$('st').textContent='Loading stock prices...';const g=await bars(ALL,first);if(!g.SPY)throw Error('Alpaca sent no prices');data=g}
-  else{const from=plus(data.SPY.at(-1).d,-1),g=await bars(ALL,from);for(const s in g){const f=g[s][0].d,o=data[s]||[],same=o.find(b=>b.d===f);if(same&&f<ny().d&&Math.abs(same.c/g[s][0].c-1)>.0005&&!same.fix){data={};break}data[s]=[...o.filter(b=>b.d<f),...g[s]]}if(!data.SPY){busy=false;return refresh()}}
-  account();const n=ny();$('st').textContent=(saved?A.dates.length?`Running since ${day(A.dates[0])}. `:'Started. First buys come at the next market open. ':'Ready. ')+`Latest prices are from ${day(data.SPY.at(-1).d)}, checked ${new Date().toLocaleTimeString()}.`;
-  send('scan');idle=3;
- }catch(e){if(e.auth){keys=null;keep('spider-stock-keys',null);$('kmsg').textContent=e.message+'. Check that both are paper keys and paste them again.';gate()}else $('st').textContent=e.message+'. Trying again in a minute.'}
+  for(let w;keys===mine&&!document.hidden&&(w=todo()).length;){
+   status();const s=w[0],b=await fetchOne(s);if(keys!==mine)break;
+   if(b?.length)data[s]=b;const m={at:nowKey(),ms:Date.now(),bad:!b?.length&&!data[s]};
+   if(s==='SPY'&&!data.SPY)throw Error('Twelve Data sent no SPY prices');
+   meta[s]=m;if(!m.bad)dbPut({s,...m,b:data[s]});account();
+  }
+  if(keys===mine&&data.SPY){status();if(R()<.3)send('scan')}
+ }catch(e){
+  if(e.auth){keys=null;keep('spider-td-key',null);$('kmsg').textContent=e.message+'. Check it and paste it again.';gate()}
+  else if(e.day){stop=ny().d;status(e.message+'. What has loaded is saved. Come back tomorrow for the rest.')}
+  else status(e.message+'. Trying again shortly.');
+ }
  busy=false;
 }
 function account(){
- idx=index(data);const u=(saved?.set||set).uni,D=data.SPY.at(-1).d;ranks=rank(data,listOf(u),idx,D);
- A=saved?simulate(data,saved.set,saved.begin,idx):null;S={eq:A?.curve.length?[START,...A.curve]:[START],open:A?Object.entries(A.pos).map(([s,p])=>({...p,s,c:s===watch.s?watch:{s},stop:p.e,now:A.last[s]})):[]};
+ if(!data.SPY)return paint();
+ idx=index(data);const u=(saved?.set||set).uni,L=listOf(u);ranks=rank(data,L,idx,asOf(L));
+ A=saved&&ready(L)?simulate(data,saved.set,saved.begin,idx,asOf(L)):null;
+ if(A?.dates.length){for(const s in A.pos)A.last[s]=data[s].at(-1).c;A.equity=Object.entries(A.pos).reduce((t,[k,p])=>t+p.q*A.last[k],A.cash)}
+ S={eq:A?.dates.length?[START,...A.curve.slice(0,-1),A.equity]:[START],open:A?Object.entries(A.pos).map(([s,p])=>({...p,s,c:s===watch.s?watch:{s},stop:p.e,now:A.last[s]})):[]};
  look(watch.s);S.open.forEach(o=>{if(o.s===watch.s)o.c=watch});paint();
 }
 const see=s=>{look(s);S.open.forEach(o=>o.c=o.s===s?watch:{s:o.s});paint()};
 const card=(id,a,b,c)=>$(id).lastElementChild.innerHTML=`<small>${a}</small><b>${b}</b><small>${c}</small>`;
 function paint(){
- const e=equity(),d=e-START;$('eq').textContent=usd(e);$('net').innerHTML=saved?`<span class="${cc(d)}">${sg(d)}</span> (${pc(d/START)})`:'Not started';$('start').hidden=!!saved||!data.SPY;
+ const e=equity(),d=e-START;$('eq').textContent=usd(e);$('net').innerHTML=saved?`<span class="${cc(d)}">${sg(d)}</span> (${pc(d/START)})`:'Not started';if(saved&&!A)$('net').textContent='Loading your account...';$('start').hidden=!!saved||!data.SPY;
  if(!watch.k.length)return;
  $('ctitle').innerHTML=`<span class="gold">${watch.s}</span> daily`;chart();curve();
  const held=new Set(S.open.map(o=>o.s)),good=ranks.filter(x=>x.ok),i=watch.k.length-1,sc=score(watch.k,i),spy=score(data.SPY,data.SPY.length-1),st=saved?.set||set;
@@ -209,9 +242,9 @@ function paint(){
  $('nopen').textContent=S.open.length+' held';
  const row=(o,x,n,op)=>`<tr class="${op?'open':''}"><td class="w dim">${day(o.d)}</td><td>${o.s}${op?'':' <span class="dim">sold</span>'}</td><td class="w">${us0(op?o.q*o.e:o.n)}</td><td class="w">${P(o.e)}</td><td>${P(x)}</td><td class="${cc(n)}">${sg(n)}</td></tr>`,T=A?.trades||[];
  $('tb').innerHTML=S.open.map(o=>row(o,o.now,o.q*(o.now-o.e),1)).join('')+T.slice().reverse().map(o=>row(o,o.x,o.net)).join('')||`<tr><td class="empty" colspan="6">${saved?'Nothing bought yet. The first buys come at the next market open.':'Press Start paper trading to begin.'}</td></tr>`;
- const real=T.reduce((s,t)=>s+t.net,0),un=S.open.reduce((s,o)=>s+o.q*(o.now-o.e),0),w=T.filter(t=>t.net>0).length,m=A?.dates.length?hold(data,['SPY'],A.dates,idx).at(-1)-START:0;
+ const real=T.reduce((s,t)=>s+t.net,0),un=S.open.reduce((s,o)=>s+o.q*(o.now-o.e),0),w=T.filter(t=>t.net>0).length,m=A?.dates.length?START*(data.SPY.at(-1).c/(data.SPY[idx.SPY.get(A.dates[0])].o*(1+SLIP))-1):0;
  $('lsb').innerHTML=[['Open holdings',un,''],['Sold',real,`${w} won, ${T.length-w} lost`],['If you had just bought SPY',m,'']].map(([a,v,n])=>`<div class="ls"><span>${a}</span><span class="dim">${n}</span></div><b class="${cc(v)}" style="font-size:21px;display:block;margin-bottom:6px">${sg(v)}</b>`).join('');
- $('lg').innerHTML=(A?.log||[]).slice().reverse().map(l=>`<div><span class="dim">${day(l.d)}</span> ${l.k==='buy'?`<span class="up">BUY</span> ${l.s} at ${P(l.e)}, ${us0(l.n)}`:l.k==='sell'?`<span class="dn">SELL</span> ${l.s} <span class="${cc(l.net)}">${sg(l.net)}</span>`:'nothing passed, staying in cash'}</div>`).join('');
+ $('lg').innerHTML=(A?.log||[]).slice().reverse().map(l=>`<div><span class="dim">${day(l.d)}</span> ${l.k==='buy'?`<span class="up">BUY</span> ${l.s} at ${P(l.e)}, ${us0(l.n)}`:l.k==='sell'?`<span class="dn">SELL</span> ${l.s} <span class="${cc(l.net)}">${sg(l.net)}</span>`:l.k==='keep'?'monthly check, no changes':'nothing passed, staying in cash'}</div>`).join('');
 }
 /* backtest */
 const dip=c=>{let p=0,m=0;for(const e of c){p=Math.max(p,e);m=Math.max(m,1-e/p)}return m},gain=(c,a,b)=>c[b]/(a?c[a-1]:START)-1;
@@ -228,10 +261,10 @@ function btChart(){
 $('btgo').onclick=async()=>{
  const b=$('btgo');b.disabled=true;const use={...set},y=years;
  try{
-  const today=ny().d,begin=y===9?'2016-12-01':plus(today,-Math.round(y*365.25)),D=await bars([...new Set(['SPY',...listOf(use.uni)])],plus(begin,-320),n=>$('bout').textContent=`Downloading prices, part ${n}...`);
-  if(!D.SPY)throw Error('Alpaca sent no past prices');
+  const L=listOf(use.uni),left=L.filter(s=>!meta[s]).length;if(left||!data.SPY)throw Error(use.uni==='etf'?`ETF prices are still loading, ${left} to go`:`Prices are still loading, ${left} to go. ETFs finish first, so you can test those sooner`);
+  const today=ny().d,begin=y===9?'2016-12-01':plus(today,-Math.round(y*365.25)),D=data;
   $('bout').textContent='Working it out...';await wait(30);
-  const I=index(D),from=D.SPY[Math.min(D.SPY.length-1,SMA)].d,T=simulate(D,use,begin>from?begin:from,I);if(T.dates.length<60)throw Error('Not enough history came back');
+  const I=index(D),from=D.SPY[Math.min(D.SPY.length-1,SMA)].d,T=simulate(D,use,begin>from?begin:from,I,asOf(L));if(T.dates.length<60)throw Error('Not enough history came back');
   const M=hold(D,['SPY'],T.dates,I),H=hold(D,listOf(use.uni),T.dates,I);tested={b:T.curve,m:M};$('bout').innerHTML=report(T,H,M,use.uni);btChart();
  }catch(e){$('bout').textContent=e.message+'. Press Run backtest to try again.'}
  b.disabled=false;
@@ -241,17 +274,15 @@ const opts=(id,a,get,set)=>{const r=()=>$(id).innerHTML=a.map(([v,l],i)=>`<butto
 
 
 const again=()=>{if(!saved&&data.SPY)account()};
-opts('uni',[['etf','ETFs'],['top','Top 50'],['all','Both']],()=>set.uni,v=>{set.uni=v;again()});
+opts('uni',[['etf','ETFs'],['top','Top 50'],['all','Both']],()=>set.uni,v=>{set.uni=v;again();if(keys){status();refresh()}});
 opts('top',[[3,'3'],[5,'5'],[10,'10']],()=>set.n,v=>{set.n=v;again()});
 opts('days',[[3,'3 years'],[5,'5 years'],[9,'Longest']],()=>years,v=>years=v);
-const begin=()=>{const n=ny();saved={begin:n.m<570?n.d:plus(n.d,1),set:{...set}};keep('spider-stock-v1',saved);account();$('st').textContent='Started. First buys come at the next market open.'};
+const begin=()=>{const n=ny();saved={begin:n.m<570?n.d:plus(n.d,1),set:{...set}};keep('spider-stock-v1',saved);account();status();refresh()};
 $('start').onclick=begin;
 let armed=0;$('reset').onclick=e=>{if(!data.SPY)return;if(saved&&!armed){armed=setTimeout(()=>{armed=0;e.target.textContent='Start over'},4000);e.target.textContent='Tap to erase'}else{clearTimeout(armed);armed=0;e.target.textContent='Start over';begin()}};
-$('off').onclick=()=>{keys=null;keep('spider-stock-keys',null);$('kmsg').textContent='Keys removed from this browser. Your paper account is still saved.';gate()};
-$('kf').onsubmit=e=>{e.preventDefault();const id=$('kid').value.trim(),sec=$('ksec').value.trim();
- if(/^AK/i.test(id)){$('kmsg').textContent='That looks like a live-money key. Use a paper key, which usually starts with PK.';return}
- if(id.length<10||sec.length<20){$('kmsg').textContent='Paste both the key ID and the secret key.';return}
- keys={id,sec};keep('spider-stock-keys',keys);$('ksec').value='';$('kmsg').textContent='';gate();refresh()};
+$('off').onclick=()=>{keys=null;keep('spider-td-key',null);$('kmsg').textContent='Key removed from this browser. Your paper account is still saved.';gate()};
+$('kf').onsubmit=e=>{e.preventDefault();const id=$('kid').value.trim();if(!/^[\w-]{16,80}$/.test(id)){$('kmsg').textContent='That does not look like a full API key. Copy it again from your dashboard.';return}
+ keys=id;keep('spider-td-key',keys);$('kid').value='';$('kmsg').textContent='';stop=null;gate();if(data.SPY)account();status();refresh()};
 const gate=()=>{$('key').hidden=!!keys;$('board').hidden=$('go').hidden=!keys;if(keys){btChart();paint();send('scan');sp.x=sp.tx;sp.y=sp.ty}};
 /* spider: eight planted feet, each steps when it is stretched too far */
 const sp={x:0,y:0,tx:0,ty:0,a:0},K=()=>innerWidth<760?.72:1;
@@ -281,6 +312,6 @@ const next=()=>{const a=[...new Set(['SPY',...S.open.map(o=>o.s),...ranks.filter
 document.querySelectorAll('#board>section:not(#ctl):not(#bt)').forEach(s=>s.addEventListener('click',()=>{if(s.id==='chart')next();send(s.id);idle=4}));
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(keys){if((idle-=dt)<=0){idle=5;const i=['chart','scan','trend','vol','risk','exec','pos','side','book'][R()*9|0];if(i==='trend')next();send(i)}walk(dt)}requestAnimationFrame(loop)}
 gate();feet.forEach(f=>{f.x=sp.x+f.ox*K();f.y=sp.y+f.oy*K()});requestAnimationFrame(loop);
-addEventListener('resize',()=>{if(keys){paint();btChart()}});refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('resize',()=>{if(keys){paint();btChart()}});dbAll().then(a=>{for(const x of a)if(ALL.includes(x.s)&&x.b?.length){data[x.s]=x.b;meta[x.s]={at:x.at,ms:x.ms}}if(keys){if(data.SPY)account();status()}refresh()});setInterval(()=>{if(!document.hidden)refresh()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
 </script></body></html>
