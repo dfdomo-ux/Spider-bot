@@ -51,7 +51,7 @@ button:disabled{opacity:.5;cursor:default}#lg:empty::before,#tb:empty::before{co
 #chart canvas{cursor:pointer}.empty{white-space:normal;color:var(--dim)}
 @media(max-width:760px){#bt{order:3}#bt .b{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div><h1>Spider paper bot</h1><p class="gold">Real Coinbase prices, fake money</p></div>
+<header><div><h1>Spider paper bot</h1><p class="gold">Real Bitstamp prices, fake money</p></div>
 <div><div id="eq">$10,000.00</div><div id="net" class="dim">Not started</div></div></header>
 <div id="go"><button id="start" aria-pressed="true">Start paper trading</button><p id="st" class="dim" role="status">Loading live prices...</p></div>
 <main id="board">
@@ -82,24 +82,26 @@ const usd=x=>(x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionD
 const sg=x=>(x>=0?'+':'')+usd(x),cc=x=>x>=0?'up':'dn',pc=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* strategy: same rules and numbers as paper_bot.py */
-const API='https://api.exchange.coinbase.com',COINS=['BTC','ETH','SOL','DOGE'],HR=3600,START=10000;
+const API='https://www.bitstamp.net/api/v2/ohlc',COINS=['BTC','ETH','SOL','DOGE'],HR=3600,START=10000;
 const ENTRY=48,EF=24,ES=96,ATRN=24,STOPX=4,MAXPOS=.3,DAYLOSS=.03,SLIP=.0005,WARM=Math.max(ENTRY+1,ES*2,ATRN+1);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(path){
  for(let i=0;;i++){
-  let r;try{r=await fetch(API+path,{cache:'no-store'})}catch(e){if(i>2)throw Error('Could not reach Coinbase')}
+  let r;try{r=await fetch(API+path,{cache:'no-store'})}catch(e){if(i>2)throw Error('Could not reach Bitstamp')}
   if(r?.ok)return r.json();
-  if(r&&r.status!==429&&r.status<500)throw Error('Coinbase answered '+r.status);
-  if(i>2)throw Error('Coinbase is busy');await wait(700*2**i);
+  if(r&&r.status!==429&&r.status<500)throw Error('Bitstamp answered '+r.status);
+  if(i>2)throw Error('Bitstamp is busy');await wait(700*2**i);
  }
 }
 /* candles from `from` up to now, oldest first; the last one is still forming */
 async function candles(coin,from,to,prog){
  const out=new Map();
- for(let t=from;t<=to;t+=300*HR){
-  const e=Math.min(t+299*HR,to),iso=x=>new Date(x*1000).toISOString();
-  for(const[ts,l,h,o,c,v]of await get(`/products/${coin}-USD/candles?granularity=${HR}&start=${iso(t)}&end=${iso(e)}`))
-   if(ts>=from&&ts<=to&&[l,h,o,c].every(Number.isFinite))out.set(ts,{t:ts,o,h,l,c,v:+v||0});
+ for(let t=from;t<=to;t+=1000*HR){
+  const e=Math.min(t+999*HR,to),r=await get(`/${coin.toLowerCase()}usd/?step=${HR}&limit=1000&start=${t}&end=${e}`);
+  for(const x of r.data?.ohlc||[]){
+   const ts=+x.timestamp,o=+x.open,h=+x.high,l=+x.low,c=+x.close;
+   if(ts>=from&&ts<=to&&[l,h,o,c].every(z=>z>0))out.set(ts,{t:ts,o,h,l,c,v:+x.volume||0});
+  }
   prog?.();await wait(130);
  }
  return[...out.values()].sort((a,b)=>a.t-b.t);
@@ -230,7 +232,7 @@ function btChart(){
  g.fillStyle=C.dim;g.fillText('High '+us0(hi),8,14);g.fillText('Low '+us0(lo),8,h-5);
 }
 $('btgo').onclick=async()=>{
- const b=$('btgo');b.disabled=true;const end=hour()-HR,begin=end-days*24*HR,from=begin-WARM*HR,total=COINS.length*Math.ceil(((end-from)/HR+1)/300);let n=0;const D={},use={...set};
+ const b=$('btgo');b.disabled=true;const end=hour()-HR,begin=end-days*24*HR,from=begin-WARM*HR,total=COINS.length*Math.ceil(((end-from)/HR+1)/1000);let n=0;const D={},use={...set};
  try{
   for(const c of COINS){const k=await candles(c,from,end,()=>$('bout').textContent=`Downloading prices, ${Math.round(++n/total*100)}%`);if(k.length>WARM)D[c]=k}
   if(!Object.keys(D).length)throw Error('No past prices came back');
